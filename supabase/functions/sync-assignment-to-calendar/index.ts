@@ -187,6 +187,25 @@ function buildEinsatzEventPayload(
 }
 
 /**
+ * Name des Mitarbeiters für den Kalendertermin. Nach dem Löschen eines Mitarbeiters ist
+ * einsaetze.user_id NULL (ON DELETE SET NULL) und archived_user_id zeigt auf
+ * deleted_users_archive – dann den Namen von dort, statt profiles mit id = null abzufragen
+ * (das gab „invalid input syntax for type uuid: "null"“ im Datenbank-Log, 02.12.2026).
+ */
+async function workerNameFor(userId: string | null, archivedUserId: string | null): Promise<string> {
+  if (userId) {
+    const { data: profile } = await supabase.from("profiles")
+      .select("vorname, nachname").eq("id", userId).maybeSingle();
+    if (profile) return `${profile.vorname ?? ""} ${profile.nachname ?? ""}`.trim() || "Mitarbeiter";
+  } else if (archivedUserId) {
+    const { data: archiv } = await supabase.from("deleted_users_archive")
+      .select("vorname, nachname").eq("id", archivedUserId).maybeSingle();
+    if (archiv) return `${archiv.vorname ?? ""} ${archiv.nachname ?? ""}`.trim() || "Mitarbeiter";
+  }
+  return "Mitarbeiter";
+}
+
+/**
  * Syncen EINES Einsatzes in den zur Projekt-Kategorie gehörigen
  * Google-Kalender. Implementiert die „Create-before-Delete"-Reihenfolge
  * aus dem Plan: erst neues Event anlegen, Write-Back, dann altes Event
@@ -210,9 +229,7 @@ async function syncOneEinsatz(accessToken: string, einsatzId: string): Promise<{
       .select("name").eq("id", einsatz.project_id).maybeSingle();
     if (p) projectName = p.name;
   }
-  const { data: profile } = await supabase.from("profiles")
-    .select("vorname, nachname").eq("id", einsatz.user_id).maybeSingle();
-  const workerName = profile ? `${profile.vorname} ${profile.nachname}` : "Mitarbeiter";
+  const workerName = await workerNameFor(einsatz.user_id, einsatz.archived_user_id);
 
   // Zielkalender via Kategorie-Helper (Fallback: Default)
   const targetCalId = await getCalendarIdForProject(supabase, einsatz.project_id);
@@ -445,9 +462,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
           .from("projects").select("name").eq("id", assignment.project_id).maybeSingle();
         if (project) projectName = project.name;
       }
-      const { data: profile } = await supabase
-        .from("profiles").select("vorname, nachname").eq("id", assignment.user_id).maybeSingle();
-      const workerName = profile ? `${profile.vorname} ${profile.nachname}` : "Mitarbeiter";
+      const workerName = await workerNameFor(assignment.user_id, null);
 
       const gid = await legacyCreateOrUpdateEvent(
         accessToken, assignment, projectName, workerName,
