@@ -16,6 +16,8 @@ paths:
 - In der Testumgebung stehen die Zähler in `number_ranges` auf 0, die anonymisierten Kunden haben aber schon `K-00001…`
   → eigene Testkunden mit eigener `kundennummer` anlegen. `projects` lädt `daten` nicht (plz null) – Projekte selbst anlegen.
 - `npx vite` (dev) scheitert hier am Datei-Wächter-Limit (ENOSPC) → `vite build --outDir /tmp/…` + `vite preview`.
+- 04.12.2026 Nachtprüfung: ganze Reihe (8 Dateien, 25 Tests) grün in ~2 Min mit `--workers=1` (kein `parallel-ok`),
+  Aufruf mit `-c tests/roboter/playwright.config.ts`. `grund.txt` angelegt: grund-1 (Anmelden), grund-3 (Stunden), grund-4 (Rechnung).
 
 ## Datenbank-Sicherheit
 - 09.11.2026 behoben: Ohne Anmeldung waren `profiles` (inkl. SV-Nummer, Stundenlohn, Geburtsdatum) lesbar und

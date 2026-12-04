@@ -1,0 +1,3 @@
+tests/roboter/2026-11-09-grund-1-anmelden.spec.ts
+tests/roboter/2026-11-09-grund-3-stunden.spec.ts
+tests/roboter/2026-11-09-grund-4-rechnung.spec.ts
