@@ -24,7 +24,7 @@ async function anmelden(page: Page, rolle: string) {
   const email = `zztest.${rolle}.${Date.now()}@example.invalid`;
   const password = "Test1234!x";
   const u = await rest("/auth/v1/admin/users", "POST", { email, password, email_confirm: true, user_metadata: { vorname: rolle, nachname: "Probe", username: `zztest${rolle}${Date.now()}` } });
-  await rest(`/rest/v1/profiles?id=eq.${u.id}`, "PATCH", { vorname: rolle, nachname: "Probe", is_active: true });
+  await rest(`/rest/v1/profiles?id=eq.${u.id}`, "PATCH", { vorname: rolle, nachname: "Probe", is_active: true, must_change_password: false, anleitung_completed: true }); // sonst legt sich je nach Ladezeit der Installationsdialog über die Seite
   await rest(`/rest/v1/user_roles?user_id=eq.${u.id}`, "DELETE");
   await rest("/rest/v1/user_roles", "POST", { user_id: u.id, role: rolle });
   const sitzung = await fetch(`${API}/auth/v1/token?grant_type=password`, {

@@ -18,6 +18,9 @@ paths:
 - `npx vite` (dev) scheitert hier am Datei-Wächter-Limit (ENOSPC) → `vite build --outDir /tmp/…` + `vite preview`.
 - 04.12.2026 Nachtprüfung: ganze Reihe (8 Dateien, 25 Tests) grün in ~2 Min mit `--workers=1` (kein `parallel-ok`),
   Aufruf mit `-c tests/roboter/playwright.config.ts`. `grund.txt` angelegt: grund-1 (Anmelden), grund-3 (Stunden), grund-4 (Rechnung).
+- 05.12.2026 Nachtprüfung: 25/25 grün nach Testreparatur. Port 55310 (Vorgabe in grundtest-hilfe) war von einer
+  fremden App belegt → alles „rot“; vorher `ss -ltn` prüfen, freien Port als TEST_APP_URL. Testkonten brauchen
+  `anleitung_completed: true`, sonst legt sich je nach Ladezeit „App installieren“ über die Seite (plantafel-rechte).
 
 ## Datenbank-Sicherheit
 - 09.11.2026 behoben: Ohne Anmeldung waren `profiles` (inkl. SV-Nummer, Stundenlohn, Geburtsdatum) lesbar und
